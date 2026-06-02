@@ -1,0 +1,14 @@
+/* Small extras on top of Tailwind CDN */
+.glass {
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+.grid-noise {
+  background-image: radial-gradient(rgba(255,255,255,.10) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+[x-cloak] {
+  display: none !important;
+}

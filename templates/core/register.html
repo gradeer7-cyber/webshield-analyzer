@@ -1,0 +1,87 @@
+{% extends "core/base.html" %}
+{% block title %}WebShield Analyzer | Register{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto">
+  <div class="glass rounded-3xl p-6 border border-white/10 shadow-soft">
+    <div class="flex items-start justify-between gap-4">
+      <div>
+        <h2 class="text-2xl font-bold">Create your account</h2>
+        <p class="text-sm text-slate-300/80 mt-1">Start building scan history and track risk levels.</p>
+      </div>
+      <div class="hidden md:block text-xs text-slate-300/70 bg-white/5 border border-white/10 rounded-2xl px-3 py-2">
+        University of Hail • InfoSec Project
+      </div>
+    </div>
+
+    <form method="post" class="mt-6 grid md:grid-cols-2 gap-4" x-data="{ show:false, show2:false }">
+      {% csrf_token %}
+
+      <div>
+        <label class="text-sm">First name</label>
+        <input name="first_name" value="{{ form.first_name.value|default:'' }}" class="mt-1 w-full rounded-2xl bg-white/5 border border-white/10 px-4 py-3 focus:outline-none focus:ring-2 focus:ring-indigo-400/40" placeholder="e.g. Sara">
+        {% for e in form.first_name.errors %}<div class="text-xs text-rose-200 mt-1">{{ e }}</div>{% endfor %}
+      </div>
+
+      <div>
+        <label class="text-sm">Last name</label>
+        <input name="last_name" value="{{ form.last_name.value|default:'' }}" class="mt-1 w-full rounded-2xl bg-white/5 border border-white/10 px-4 py-3 focus:outline-none focus:ring-2 focus:ring-indigo-400/40" placeholder="e.g. Alqahtani">
+        {% for e in form.last_name.errors %}<div class="text-xs text-rose-200 mt-1">{{ e }}</div>{% endfor %}
+      </div>
+
+      <div>
+        <label class="text-sm">Username</label>
+        <input name="username" required value="{{ form.username.value|default:'' }}" class="mt-1 w-full rounded-2xl bg-white/5 border border-white/10 px-4 py-3 focus:outline-none focus:ring-2 focus:ring-emerald-400/40" placeholder="e.g. lina.security">
+        {% for e in form.username.errors %}<div class="text-xs text-rose-200 mt-1">{{ e }}</div>{% endfor %}
+      </div>
+
+      <div>
+        <label class="text-sm">Email</label>
+        <input type="email" name="email" required value="{{ form.email.value|default:'' }}" class="mt-1 w-full rounded-2xl bg-white/5 border border-white/10 px-4 py-3 focus:outline-none focus:ring-2 focus:ring-emerald-400/40" placeholder="name@uoh.edu.sa">
+        {% for e in form.email.errors %}<div class="text-xs text-rose-200 mt-1">{{ e }}</div>{% endfor %}
+      </div>
+
+      <div>
+        <label class="text-sm">Password</label>
+        <div class="relative">
+          <input :type="show ? 'text' : 'password'" name="password1" required class="mt-1 w-full rounded-2xl bg-white/5 border border-white/10 px-4 py-3 pr-12 focus:outline-none focus:ring-2 focus:ring-indigo-400/40" placeholder="At least 8 characters">
+          <button type="button" @click="show=!show" class="absolute top-1/2 -translate-y-1/2 right-3 text-xs px-2 py-1 rounded-lg bg-white/10 hover:bg-white/15 border border-white/10">
+            <span x-text="show ? 'Hide' : 'Show'"></span>
+          </button>
+        </div>
+        {% for e in form.password1.errors %}<div class="text-xs text-rose-200 mt-1">{{ e }}</div>{% endfor %}
+      </div>
+
+      <div>
+        <label class="text-sm">Confirm password</label>
+        <div class="relative">
+          <input :type="show2 ? 'text' : 'password'" name="password2" required class="mt-1 w-full rounded-2xl bg-white/5 border border-white/10 px-4 py-3 pr-12 focus:outline-none focus:ring-2 focus:ring-indigo-400/40" placeholder="Repeat password">
+          <button type="button" @click="show2=!show2" class="absolute top-1/2 -translate-y-1/2 right-3 text-xs px-2 py-1 rounded-lg bg-white/10 hover:bg-white/15 border border-white/10">
+            <span x-text="show2 ? 'Hide' : 'Show'"></span>
+          </button>
+        </div>
+        {% for e in form.password2.errors %}<div class="text-xs text-rose-200 mt-1">{{ e }}</div>{% endfor %}
+      </div>
+
+      {% if form.non_field_errors %}
+        <div class="md:col-span-2 text-sm text-rose-200 bg-rose-500/10 border border-rose-500/20 rounded-2xl p-3">
+          {{ form.non_field_errors }}
+        </div>
+      {% endif %}
+
+      <div class="md:col-span-2 flex flex-col sm:flex-row gap-3 mt-2">
+        <button class="px-5 py-3 rounded-2xl bg-gradient-to-r from-indigo-500 to-emerald-400 text-slate-950 font-semibold hover:opacity-90 shadow-soft">
+          Create account
+        </button>
+        <a href="{% url 'login' %}" class="px-5 py-3 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/10 text-center">
+          I already have an account
+        </a>
+      </div>
+
+      <div class="md:col-span-2 text-xs text-slate-300/70">
+        By signing up, you agree to scan only authorized targets.
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

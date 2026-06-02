@@ -1,0 +1,212 @@
+{% extends "core/base.html" %}
+{% block title %}WebShield Analyzer | Admin Analytics{% endblock %}
+
+{% block content %}
+<div class="flex items-start justify-between gap-4">
+  <div>
+    <h2 class="text-3xl font-extrabold">Admin Analytics</h2>
+    <p class="text-sm text-slate-300/80 mt-1">System-wide security analytics across all users and scans.</p>
+  </div>
+  <div class="flex items-center gap-2">
+    <a href="{% url 'admin_governance' %}" class="px-3 py-2 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/10 text-xs">Governance</a>
+    <a href="{% url 'admin_users' %}" class="px-3 py-2 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/10 text-xs">User Mgmt</a>
+    <a href="/admin/" class="px-3 py-2 rounded-2xl bg-gradient-to-r from-indigo-500 to-emerald-400 text-slate-950 font-semibold text-xs">Django Admin</a>
+  </div>
+</div>
+
+<div class="mt-6 grid md:grid-cols-4 gap-4">
+  <div class="glass rounded-3xl p-5 border border-white/10">
+    <div class="text-xs text-slate-300/80">Total users</div>
+    <div class="text-3xl font-extrabold mt-1">{{ kpi.total_users }}</div>
+    <div class="text-xs text-slate-300/70 mt-2">Registered accounts</div>
+  </div>
+
+  <div class="glass rounded-3xl p-5 border border-white/10">
+    <div class="text-xs text-slate-300/80">Active users</div>
+    <div class="text-3xl font-extrabold mt-1">{{ kpi.active_users }}</div>
+    <div class="text-xs text-slate-300/70 mt-2">Users with at least one scan</div>
+  </div>
+
+  <div class="glass rounded-3xl p-5 border border-white/10 bg-gradient-to-br from-indigo-500/10 to-transparent">
+    <div class="text-xs text-slate-300/80">Total scan runs</div>
+    <div class="text-3xl font-extrabold mt-1">{{ kpi.total_runs }}</div>
+    <div class="text-xs text-slate-300/70 mt-2">Unique scan submissions</div>
+  </div>
+
+  <div class="glass rounded-3xl p-5 border border-white/10 bg-gradient-to-br from-emerald-400/10 to-transparent">
+    <div class="text-xs text-slate-300/80">Total findings</div>
+    <div class="text-3xl font-extrabold mt-1">{{ kpi.total_issues }}</div>
+    <div class="text-xs text-slate-300/70 mt-2">All severities combined</div>
+  </div>
+</div>
+
+<div class="mt-6 grid lg:grid-cols-3 gap-6">
+  <div class="lg:col-span-2 glass rounded-3xl p-6 border border-white/10 shadow-soft">
+    <div class="font-semibold">Platform scan activity</div>
+    <div class="text-xs text-slate-300/80 mt-1">Unique scan runs across all users (last 7 days)</div>
+    <div class="mt-4"><canvas id="platformTrend" height="110"></canvas></div>
+  </div>
+
+  <div class="glass rounded-3xl p-6 border border-white/10 shadow-soft">
+    <div class="font-semibold">Global severity mix</div>
+    <div class="text-xs text-slate-300/80 mt-1">High vs Medium vs Low vs Info</div>
+    <div class="mt-4"><canvas id="globalSeverity" height="170"></canvas></div>
+  </div>
+</div>
+
+<div class="mt-6 grid lg:grid-cols-2 gap-6">
+  <div class="glass rounded-3xl p-6 border border-white/10 shadow-soft">
+    <div class="font-semibold">Top users by findings</div>
+    <div class="text-xs text-slate-300/80 mt-1">Accounts with highest total issue count</div>
+    <div class="mt-4"><canvas id="topUsersChart" height="130"></canvas></div>
+  </div>
+
+  <div class="glass rounded-3xl p-6 border border-white/10 shadow-soft">
+    <div class="font-semibold">Top affected targets</div>
+    <div class="text-xs text-slate-300/80 mt-1">URLs with highest finding volume</div>
+    <div class="mt-4"><canvas id="topTargetsChart" height="130"></canvas></div>
+  </div>
+</div>
+
+<div class="mt-6 glass rounded-3xl p-6 border border-white/10 shadow-soft">
+  <div class="font-semibold">Latest scans across users</div>
+  <div class="text-xs text-slate-300/80 mt-1">Recent submitted scans and summary totals.</div>
+
+  <div class="mt-4 overflow-x-auto">
+    <table class="w-full text-sm">
+      <thead class="text-slate-300/80">
+        <tr class="border-b border-white/10">
+          <th class="text-left py-3 pr-3 font-medium">User</th>
+          <th class="text-left py-3 pr-3 font-medium">Target URL</th>
+          <th class="text-left py-3 pr-3 font-medium">High</th>
+          <th class="text-left py-3 pr-3 font-medium">Medium</th>
+          <th class="text-left py-3 pr-3 font-medium">Low</th>
+          <th class="text-left py-3 pr-3 font-medium">Info</th>
+          <th class="text-left py-3 pr-3 font-medium">Total</th>
+          <th class="text-left py-3 pr-3 font-medium">Scanned at</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in latest_runs %}
+          <tr class="border-b border-white/5 hover:bg-white/5">
+            <td class="py-3 pr-3 font-medium">{{ r.username }}</td>
+            <td class="py-3 pr-3">{{ r.target_url }}</td>
+            <td class="py-3 pr-3">{{ r.high }}</td>
+            <td class="py-3 pr-3">{{ r.med }}</td>
+            <td class="py-3 pr-3">{{ r.low }}</td>
+            <td class="py-3 pr-3">{{ r.info }}</td>
+            <td class="py-3 pr-3 font-semibold">{{ r.total }}</td>
+            <td class="py-3 pr-3 text-slate-300/80">{{ r.scanned_at|date:"M d, Y H:i" }}</td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="8" class="py-6 text-center text-slate-300/70">No scan data found yet.</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+  const trendLabels = {{ trend_labels|safe }};
+  const trendPoints = {{ trend_points|safe }};
+  const severityLabels = {{ severity_labels|safe }};
+  const severityPoints = {{ severity_points|safe }};
+  const topUserLabels = {{ top_user_labels|safe }};
+  const topUserPoints = {{ top_user_points|safe }};
+  const topTargetLabels = {{ top_target_labels|safe }};
+  const topTargetPoints = {{ top_target_points|safe }};
+
+  const trendCtx = document.getElementById('platformTrend');
+  if (trendCtx) {
+    new Chart(trendCtx, {
+      type: 'line',
+      data: {
+        labels: trendLabels,
+        datasets: [{ label: 'Scan runs', data: trendPoints, tension: 0.35 }]
+      },
+      options: {
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { ticks: { color: 'rgba(226,232,240,.7)' }, grid: { color: 'rgba(255,255,255,.06)' } },
+          y: { ticks: { color: 'rgba(226,232,240,.7)' }, grid: { color: 'rgba(255,255,255,.06)' }, beginAtZero: true }
+        }
+      }
+    });
+  }
+
+  const severityCtx = document.getElementById('globalSeverity');
+  if (severityCtx) {
+    new Chart(severityCtx, {
+      type: 'doughnut',
+      data: {
+        labels: severityLabels,
+        datasets: [{
+          data: severityPoints,
+          backgroundColor: [
+            'rgba(244,63,94,0.75)',
+            'rgba(251,191,36,0.75)',
+            'rgba(52,211,153,0.75)',
+            'rgba(56,189,248,0.75)'
+          ],
+          borderColor: 'rgba(15,23,42,0.8)',
+          borderWidth: 1,
+        }]
+      },
+      options: { plugins: { legend: { labels: { color: 'rgba(226,232,240,.8)' } } } }
+    });
+  }
+
+  const usersCtx = document.getElementById('topUsersChart');
+  if (usersCtx) {
+    new Chart(usersCtx, {
+      type: 'bar',
+      data: {
+        labels: topUserLabels,
+        datasets: [{
+          label: 'Total findings',
+          data: topUserPoints,
+          backgroundColor: 'rgba(99,102,241,0.65)',
+          borderColor: 'rgba(129,140,248,0.9)',
+          borderWidth: 1,
+          borderRadius: 8,
+        }]
+      },
+      options: {
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { ticks: { color: 'rgba(226,232,240,.7)' }, grid: { color: 'rgba(255,255,255,.06)' } },
+          y: { ticks: { color: 'rgba(226,232,240,.7)' }, grid: { color: 'rgba(255,255,255,.06)' }, beginAtZero: true }
+        }
+      }
+    });
+  }
+
+  const targetsCtx = document.getElementById('topTargetsChart');
+  if (targetsCtx) {
+    new Chart(targetsCtx, {
+      type: 'bar',
+      data: {
+        labels: topTargetLabels,
+        datasets: [{
+          label: 'Total findings',
+          data: topTargetPoints,
+          backgroundColor: 'rgba(16,185,129,0.6)',
+          borderColor: 'rgba(52,211,153,0.9)',
+          borderWidth: 1,
+          borderRadius: 8,
+        }]
+      },
+      options: {
+        indexAxis: 'y',
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { ticks: { color: 'rgba(226,232,240,.7)' }, grid: { color: 'rgba(255,255,255,.06)' }, beginAtZero: true },
+          y: { ticks: { color: 'rgba(226,232,240,.7)' }, grid: { color: 'rgba(255,255,255,.06)' } }
+        }
+      }
+    });
+  }
+</script>
+{% endblock %}

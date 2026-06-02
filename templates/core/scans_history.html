@@ -1,0 +1,121 @@
+{% extends "core/base.html" %}
+{% block title %}WebShield Analyzer | All Scans{% endblock %}
+
+{% block content %}
+<div class="flex items-start justify-between gap-4">
+  <div>
+    <h2 class="text-3xl font-extrabold">All Scans</h2>
+    <p class="text-sm text-slate-300/80 mt-1">Complete scan history for your account.</p>
+  </div>
+  <a href="{% url 'scan_new' %}" class="px-4 py-2 rounded-2xl bg-gradient-to-r from-indigo-500 to-emerald-400 text-slate-950 font-semibold hover:opacity-90 shadow-soft text-sm">
+    Start New Scan
+  </a>
+</div>
+
+<div class="mt-6 glass rounded-3xl p-6 border border-white/10 shadow-soft">
+  <div class="overflow-x-auto">
+    <table class="w-full text-sm">
+      <thead class="text-slate-300/80">
+        <tr class="border-b border-white/10">
+          <th class="text-left py-3 pr-3 font-medium">Target URL</th>
+          <th class="text-left py-3 pr-3 font-medium">High</th>
+          <th class="text-left py-3 pr-3 font-medium">Medium</th>
+          <th class="text-left py-3 pr-3 font-medium">Low</th>
+          <th class="text-left py-3 pr-3 font-medium">Info</th>
+          <th class="text-left py-3 pr-3 font-medium">Total</th>
+          <th class="text-left py-3 pr-3 font-medium">Status</th>
+          <th class="text-left py-3 pr-3 font-medium">Findings</th>
+          <th class="text-left py-3 pr-3 font-medium">Scanned at</th>
+        </tr>
+      </thead>
+      {% for r in page_obj.object_list %}
+        <tbody x-data="{ open:false }">
+          <tr class="border-b border-white/5 hover:bg-white/5">
+            <td class="py-3 pr-3"><span class="font-medium">{{ r.target_url }}</span></td>
+            <td class="py-3 pr-3">{{ r.high }}</td>
+            <td class="py-3 pr-3">{{ r.med }}</td>
+            <td class="py-3 pr-3">{{ r.low }}</td>
+            <td class="py-3 pr-3">{{ r.info }}</td>
+            <td class="py-3 pr-3 font-semibold">{{ r.total }}</td>
+            <td class="py-3 pr-3">
+              {% if r.status_tone == 'danger' %}
+                <span class="px-2 py-1 rounded-xl text-xs bg-rose-500/15 border border-rose-500/25">{{ r.status_label }}</span>
+              {% elif r.status_tone == 'warning' %}
+                <span class="px-2 py-1 rounded-xl text-xs bg-amber-400/15 border border-amber-400/25">{{ r.status_label }}</span>
+              {% elif r.status_tone == 'info' %}
+                <span class="px-2 py-1 rounded-xl text-xs bg-sky-400/15 border border-sky-400/25">{{ r.status_label }}</span>
+              {% else %}
+                <span class="px-2 py-1 rounded-xl text-xs bg-emerald-400/15 border border-emerald-400/25">{{ r.status_label }}</span>
+              {% endif %}
+            </td>
+            <td class="py-3 pr-3">
+              <button
+                @click="open=!open"
+                class="text-xs px-3 py-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/10"
+              >
+                <span x-text="open ? 'Hide details' : 'View details'"></span>
+                ({{ r.issue_types_count }})
+              </button>
+            </td>
+            <td class="py-3 pr-3 text-slate-300/80">{{ r.scanned_at|date:"M d, Y H:i" }}</td>
+          </tr>
+
+          <tr x-show="open" x-transition class="border-b border-white/10 bg-white/5">
+            <td colspan="9" class="py-4 px-3">
+              {% if r.issues %}
+                <div class="text-sm font-semibold">Issue types found in this scan</div>
+                <div class="text-xs text-slate-300/80 mt-1">Grouped by issue name from OWASP ZAP alerts.</div>
+                <div class="mt-3 grid md:grid-cols-2 gap-2">
+                  {% for issue in r.issues %}
+                    <div class="rounded-2xl p-3 bg-white/5 border border-white/10">
+                      <div class="flex items-center justify-between gap-2">
+                        <div class="text-sm font-medium">{{ issue.issue_name }}</div>
+                        <div class="text-xs text-slate-200">{{ issue.issue_count }} time(s)</div>
+                      </div>
+                      <div class="mt-2 text-xs">
+                        {% if issue.severity == 'HIGH' %}
+                          <span class="px-2 py-1 rounded-xl bg-rose-500/15 border border-rose-500/25">High severity</span>
+                        {% elif issue.severity == 'MEDIUM' %}
+                          <span class="px-2 py-1 rounded-xl bg-amber-400/15 border border-amber-400/25">Medium severity</span>
+                        {% elif issue.severity == 'LOW' %}
+                          <span class="px-2 py-1 rounded-xl bg-emerald-400/15 border border-emerald-400/25">Low severity</span>
+                        {% else %}
+                          <span class="px-2 py-1 rounded-xl bg-sky-400/15 border border-sky-400/25">Informational</span>
+                        {% endif %}
+                      </div>
+                    </div>
+                  {% endfor %}
+                </div>
+              {% else %}
+                <div class="text-sm text-slate-300/80">No detailed issue types were saved for this run.</div>
+              {% endif %}
+            </td>
+          </tr>
+        </tbody>
+      {% empty %}
+        <tbody>
+          <tr>
+            <td colspan="9" class="py-6 text-center text-slate-300/70">
+              No scans yet. Use <a href="{% url 'scan_new' %}" class="text-emerald-300 hover:underline">Start New Scan</a> to run your first scan.
+            </td>
+          </tr>
+        </tbody>
+      {% endfor %}
+    </table>
+  </div>
+
+  {% if page_obj.paginator.num_pages > 1 %}
+    <div class="mt-5 flex items-center justify-between text-sm">
+      <div class="text-slate-300/80">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</div>
+      <div class="flex items-center gap-2">
+        {% if page_obj.has_previous %}
+          <a href="?page={{ page_obj.previous_page_number }}" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/10">Previous</a>
+        {% endif %}
+        {% if page_obj.has_next %}
+          <a href="?page={{ page_obj.next_page_number }}" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/10">Next</a>
+        {% endif %}
+      </div>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

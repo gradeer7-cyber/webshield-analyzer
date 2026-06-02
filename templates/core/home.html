@@ -1,0 +1,153 @@
+{% extends "core/base.html" %}
+{% block title %}WebShield Analyzer | Home{% endblock %}
+
+{% block content %}
+<section class="grid lg:grid-cols-2 gap-10 items-start">
+  <div>
+    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full glass text-xs text-slate-200">
+      <span class="h-2 w-2 rounded-full bg-emerald-400"></span>
+      OWASP ZAP-powered vulnerability assessment
+    </div>
+
+    <h1 class="mt-4 text-4xl md:text-5xl font-extrabold leading-tight">
+      Understand web security risk
+      <span class="bg-gradient-to-r from-indigo-400 to-emerald-300 bg-clip-text text-transparent">
+        with clear, practical results
+      </span>
+    </h1>
+
+    <p class="mt-4 text-slate-200/90 leading-relaxed">
+      WebShield Analyzer runs authorized OWASP ZAP scans and turns findings into simple indicators,
+      severity totals, and issue-type details so teams can focus on what to fix first.
+    </p>
+
+    <div class="mt-6 flex flex-wrap gap-3">
+      {% if user.is_authenticated %}
+        {% if user.is_staff %}
+          <a href="{% url 'admin_overview' %}" class="px-5 py-3 rounded-2xl bg-gradient-to-r from-indigo-500 to-emerald-400 text-slate-950 font-semibold hover:opacity-90 shadow-soft">
+            Open Admin Analytics
+          </a>
+          <a href="{% url 'admin_governance' %}" class="px-5 py-3 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/10">
+            Governance Controls
+          </a>
+        {% else %}
+          <a href="{% url 'scan_new' %}" class="px-5 py-3 rounded-2xl bg-gradient-to-r from-indigo-500 to-emerald-400 text-slate-950 font-semibold hover:opacity-90 shadow-soft">
+            Start New Scan
+          </a>
+          <a href="{% url 'dashboard' %}" class="px-5 py-3 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/10">
+            Open Dashboard
+          </a>
+        {% endif %}
+      {% else %}
+        <a href="{% url 'register' %}" class="px-5 py-3 rounded-2xl bg-gradient-to-r from-indigo-500 to-emerald-400 text-slate-950 font-semibold hover:opacity-90 shadow-soft">
+          Create Account
+        </a>
+        <a href="{% url 'login' %}" class="px-5 py-3 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/10">
+          Login
+        </a>
+      {% endif %}
+    </div>
+
+    <div class="mt-8 grid sm:grid-cols-3 gap-4">
+      <div class="glass rounded-2xl p-4">
+        <div class="text-sm font-semibold">Scan Authorized URL</div>
+        <div class="text-xs text-slate-300/80 mt-1">Submit target and wait for completion.</div>
+      </div>
+      <div class="glass rounded-2xl p-4">
+        <div class="text-sm font-semibold">See Clear Indicator</div>
+        <div class="text-xs text-slate-300/80 mt-1">Action needed now / needs attention / mostly safe.</div>
+      </div>
+      <div class="glass rounded-2xl p-4">
+        <div class="text-sm font-semibold">Review Issue Types</div>
+        <div class="text-xs text-slate-300/80 mt-1">Expand findings to inspect issue names and counts.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="glass rounded-3xl p-6 shadow-soft border border-white/10">
+    {% if user.is_authenticated and not user.is_staff %}
+      <div class="flex items-center justify-between gap-3">
+        <div>
+          <div class="text-sm text-slate-300/80">Latest scan summary</div>
+          <div class="font-semibold">
+            {% if latest_summary.has_data %}
+              {{ latest_summary.domain|default:latest_summary.target_url }}
+            {% else %}
+              No scans yet
+            {% endif %}
+          </div>
+        </div>
+        <a href="{% url 'scan_new' %}" class="text-xs px-3 py-2 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/10">
+          New Scan
+        </a>
+      </div>
+
+      <div class="mt-5 rounded-2xl p-4 border border-white/10
+        {% if latest_summary.status_tone == 'danger' %}bg-rose-500/10{% elif latest_summary.status_tone == 'warning' %}bg-amber-400/10{% elif latest_summary.status_tone == 'info' %}bg-sky-400/10{% else %}bg-emerald-400/10{% endif %}">
+        <div class="text-sm font-semibold">{{ latest_summary.status_label }}</div>
+        <div class="text-xs text-slate-200/90 mt-1">{{ latest_summary.status_summary }}</div>
+      </div>
+
+      <div class="mt-5 grid grid-cols-2 gap-3">
+        <div class="rounded-2xl p-4 bg-white/5 border border-white/10">
+          <div class="text-xs text-slate-300/80">High</div>
+          <div class="text-2xl font-extrabold mt-1">{{ latest_summary.high }}</div>
+        </div>
+        <div class="rounded-2xl p-4 bg-white/5 border border-white/10">
+          <div class="text-xs text-slate-300/80">Medium</div>
+          <div class="text-2xl font-extrabold mt-1">{{ latest_summary.med }}</div>
+        </div>
+        <div class="rounded-2xl p-4 bg-white/5 border border-white/10">
+          <div class="text-xs text-slate-300/80">Low</div>
+          <div class="text-2xl font-extrabold mt-1">{{ latest_summary.low }}</div>
+        </div>
+        <div class="rounded-2xl p-4 bg-white/5 border border-white/10">
+          <div class="text-xs text-slate-300/80">Info</div>
+          <div class="text-2xl font-extrabold mt-1">{{ latest_summary.info }}</div>
+        </div>
+      </div>
+
+      <div class="mt-4 rounded-2xl p-4 bg-white/5 border border-white/10">
+        <div class="text-xs text-slate-300/80">Total findings in latest scan</div>
+        <div class="text-2xl font-extrabold mt-1">{{ latest_summary.total }}</div>
+      </div>
+    {% elif user.is_authenticated and user.is_staff %}
+      <div class="text-sm text-slate-300/80">Admin workspace</div>
+      <div class="font-semibold mt-1">Governance and operations quick links</div>
+
+      <div class="mt-5 space-y-3">
+        <a href="{% url 'admin_users' %}" class="block rounded-2xl p-4 bg-white/5 border border-white/10 hover:bg-white/10">
+          <div class="text-sm font-semibold">User Management</div>
+          <div class="text-xs text-slate-300/80 mt-1">Activate/deactivate accounts and review user activity.</div>
+        </a>
+        <a href="{% url 'admin_governance' %}" class="block rounded-2xl p-4 bg-white/5 border border-white/10 hover:bg-white/10">
+          <div class="text-sm font-semibold">Scan Governance</div>
+          <div class="text-xs text-slate-300/80 mt-1">Monitor risky scans and manage blocked target domains.</div>
+        </a>
+        <a href="{% url 'admin_system' %}" class="block rounded-2xl p-4 bg-white/5 border border-white/10 hover:bg-white/10">
+          <div class="text-sm font-semibold">System Operations</div>
+          <div class="text-xs text-slate-300/80 mt-1">Check ZAP API connectivity and platform health metrics.</div>
+        </a>
+      </div>
+    {% else %}
+      <div class="text-sm text-slate-300/80">Why this helps</div>
+      <div class="font-semibold mt-1">A practical workflow for student teams</div>
+
+      <div class="mt-5 space-y-3">
+        <div class="rounded-2xl p-4 bg-white/5 border border-white/10">
+          <div class="text-sm font-semibold">1. Start scan from one form</div>
+          <div class="text-xs text-slate-300/80 mt-1">No manual ZAP navigation required for daily checks.</div>
+        </div>
+        <div class="rounded-2xl p-4 bg-white/5 border border-white/10">
+          <div class="text-sm font-semibold">2. Get clear severity totals</div>
+          <div class="text-xs text-slate-300/80 mt-1">See exactly what needs urgent vs planned fixes.</div>
+        </div>
+        <div class="rounded-2xl p-4 bg-white/5 border border-white/10">
+          <div class="text-sm font-semibold">3. Track progress over time</div>
+          <div class="text-xs text-slate-300/80 mt-1">Use dashboard history to verify that risk is reducing.</div>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

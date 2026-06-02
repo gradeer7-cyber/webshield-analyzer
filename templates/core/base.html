@@ -1,0 +1,98 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>{% block title %}WebShield Analyzer{% endblock %}</title>
+
+  <!-- Tailwind CDN (student-friendly, no build step) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['ui-sans-serif', 'system-ui', 'Segoe UI', 'Roboto', 'Helvetica', 'Arial'],
+          },
+          boxShadow: {
+            soft: '0 10px 30px rgba(0,0,0,.25)',
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Alpine.js for small interactive UI -->
+  <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+
+  <!-- Chart.js for dashboard charts -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <link rel="stylesheet" href="{% static 'app.css' %}">
+</head>
+
+<body class="min-h-screen bg-slate-950 text-slate-100">
+  <!-- Background -->
+  <div class="fixed inset-0 -z-10">
+    <div class="absolute inset-0 bg-gradient-to-br from-indigo-950 via-slate-950 to-emerald-950"></div>
+    <div class="absolute inset-0 opacity-30 grid-noise"></div>
+    <div class="absolute -top-24 -left-24 h-72 w-72 rounded-full blur-3xl opacity-40 bg-indigo-500"></div>
+    <div class="absolute -bottom-24 -right-24 h-72 w-72 rounded-full blur-3xl opacity-30 bg-emerald-400"></div>
+  </div>
+
+  <!-- Navbar -->
+  <header class="sticky top-0 z-40 border-b border-white/10 bg-slate-950/60 backdrop-blur">
+    <div class="mx-auto max-w-6xl px-4 py-3 flex items-center justify-between">
+      <a href="{% url 'home' %}" class="block">
+        <img src="{% static 'images/branding/logo.png' %}" alt="WebShield Analyzer" class="h-12 w-auto max-w-[220px] object-contain" onerror="this.style.display='none';">
+      </a>
+
+      <nav class="flex items-center gap-2">
+        {% if user.is_authenticated %}
+          {% if user.is_staff %}
+            <a href="{% url 'admin_overview' %}" class="px-3 py-2 rounded-xl text-sm hover:bg-white/10 {% if nav_is_admin_overview %}bg-white/10{% endif %}">Admin Analytics</a>
+            <a href="{% url 'admin_users' %}" class="px-3 py-2 rounded-xl text-sm hover:bg-white/10 {% if nav_is_admin_users %}bg-white/10{% endif %}">User Mgmt</a>
+            <a href="{% url 'admin_governance' %}" class="px-3 py-2 rounded-xl text-sm hover:bg-white/10 {% if nav_is_admin_governance %}bg-white/10{% endif %}">Governance</a>
+            <a href="{% url 'admin_system' %}" class="px-3 py-2 rounded-xl text-sm hover:bg-white/10 {% if nav_is_admin_system %}bg-white/10{% endif %}">System Ops</a>
+          {% else %}
+            <a href="{% url 'dashboard' %}" class="px-3 py-2 rounded-xl text-sm hover:bg-white/10 {% if nav_is_dashboard %}bg-white/10{% endif %}">Dashboard</a>
+            <a href="{% url 'scans_history' %}" class="px-3 py-2 rounded-xl text-sm hover:bg-white/10 {% if nav_is_scans %}bg-white/10{% endif %}">All Scans</a>
+            <a href="{% url 'scan_new' %}" class="px-3 py-2 rounded-xl text-sm hover:bg-white/10 {% if nav_is_scan_new %}bg-white/10{% endif %}">Start Scan</a>
+            <a href="{% url 'profile' %}" class="px-3 py-2 rounded-xl text-sm hover:bg-white/10 {% if nav_is_profile %}bg-white/10{% endif %}">My Profile</a>
+          {% endif %}
+          <a href="{% url 'logout' %}" class="px-3 py-2 rounded-xl text-sm bg-white/10 hover:bg-white/15">Logout</a>
+        {% else %}
+          <a href="{% url 'login' %}" class="px-3 py-2 rounded-xl text-sm hover:bg-white/10 {% if nav_is_login %}bg-white/10{% endif %}">Login</a>
+          <a href="{% url 'register' %}" class="px-3 py-2 rounded-xl text-sm bg-gradient-to-r from-indigo-500 to-emerald-400 text-slate-950 font-semibold hover:opacity-90">Create account</a>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+
+  <!-- Messages -->
+  <div class="mx-auto max-w-6xl px-4 pt-4">
+    {% if messages %}
+      <div class="space-y-2">
+        {% for message in messages %}
+          <div class="glass rounded-2xl px-4 py-3 text-sm border border-white/10">
+            {{ message }}
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  </div>
+
+  <!-- Page content -->
+  <main class="mx-auto max-w-6xl px-4 py-10">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="border-t border-white/10 py-8">
+    <div class="mx-auto max-w-6xl px-4 text-sm text-slate-300/80 flex flex-col md:flex-row gap-2 md:items-center md:justify-between">
+      <div>© {% now "Y" %} WebShield Analyzer — University of Hail (Student Project)</div>
+      <div class="text-xs">Tip: Scan only websites you are authorized to test.</div>
+    </div>
+  </footer>
+</body>
+</html>

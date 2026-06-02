@@ -1,0 +1,86 @@
+{% extends "core/base.html" %}
+{% block title %}WebShield Analyzer | My Profile{% endblock %}
+
+{% block content %}
+<div class="grid lg:grid-cols-3 gap-6">
+  <div class="glass rounded-3xl p-6 border border-white/10 shadow-soft">
+    <div class="flex items-center gap-4">
+      <div class="h-12 w-12 rounded-2xl bg-gradient-to-br from-indigo-500 to-emerald-400 grid place-items-center">
+        <span class="font-black text-slate-950">{{ user.first_name|default:user.username|slice:":1"|upper }}</span>
+      </div>
+      <div>
+        <div class="font-semibold text-lg">{{ user.get_full_name|default:user.username }}</div>
+        <div class="text-sm text-slate-300/80">@{{ user.username }}</div>
+      </div>
+    </div>
+
+    <div class="mt-6 space-y-3 text-sm">
+      <div class="flex justify-between gap-3">
+        <span class="text-slate-300/80">Email</span>
+        <span class="font-medium break-all text-right">{{ user.email|default:"Not set" }}</span>
+      </div>
+      <div class="flex justify-between gap-3">
+        <span class="text-slate-300/80">Organization</span>
+        <span class="font-medium text-right">{{ user.profile.organization|default:"Not set" }}</span>
+      </div>
+      <div class="flex justify-between gap-3">
+        <span class="text-slate-300/80">Member since</span>
+        <span class="font-medium">{{ user.date_joined|date:"M d, Y" }}</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="lg:col-span-2 glass rounded-3xl p-6 border border-white/10 shadow-soft">
+    <h3 class="text-xl font-bold">Edit profile</h3>
+    <p class="text-sm text-slate-300/80 mt-1">
+      Keep your profile information up to date. These values are used across your account pages.
+    </p>
+
+    <form method="post" class="mt-6 grid md:grid-cols-2 gap-4">
+      {% csrf_token %}
+
+      <div>
+        <label class="text-sm">First name</label>
+        <input name="first_name" value="{{ form.first_name.value|default:'' }}" class="mt-1 w-full rounded-2xl bg-white/5 border border-white/10 px-4 py-3 focus:outline-none focus:ring-2 focus:ring-indigo-400/40" placeholder="e.g. Sara">
+        {% for e in form.first_name.errors %}<div class="text-xs text-rose-200 mt-1">{{ e }}</div>{% endfor %}
+      </div>
+
+      <div>
+        <label class="text-sm">Last name</label>
+        <input name="last_name" value="{{ form.last_name.value|default:'' }}" class="mt-1 w-full rounded-2xl bg-white/5 border border-white/10 px-4 py-3 focus:outline-none focus:ring-2 focus:ring-indigo-400/40" placeholder="e.g. Alqahtani">
+        {% for e in form.last_name.errors %}<div class="text-xs text-rose-200 mt-1">{{ e }}</div>{% endfor %}
+      </div>
+
+      <div class="md:col-span-2">
+        <label class="text-sm">Email</label>
+        <input type="email" name="email" value="{{ form.email.value|default:'' }}" class="mt-1 w-full rounded-2xl bg-white/5 border border-white/10 px-4 py-3 focus:outline-none focus:ring-2 focus:ring-emerald-400/40" placeholder="name@example.com">
+        {% for e in form.email.errors %}<div class="text-xs text-rose-200 mt-1">{{ e }}</div>{% endfor %}
+      </div>
+
+      <div class="md:col-span-2">
+        <label class="text-sm">Organization</label>
+        <input name="organization" value="{{ form.organization.value|default:'' }}" class="mt-1 w-full rounded-2xl bg-white/5 border border-white/10 px-4 py-3 focus:outline-none focus:ring-2 focus:ring-emerald-400/40" placeholder="e.g. University Security Lab">
+        {% for e in form.organization.errors %}<div class="text-xs text-rose-200 mt-1">{{ e }}</div>{% endfor %}
+      </div>
+
+      <div class="md:col-span-2">
+        <label class="text-sm">Bio</label>
+        <textarea name="bio" rows="4" class="mt-1 w-full rounded-2xl bg-white/5 border border-white/10 px-4 py-3 focus:outline-none focus:ring-2 focus:ring-indigo-400/40" placeholder="Short description about your role or project goals">{{ form.bio.value|default:'' }}</textarea>
+        {% for e in form.bio.errors %}<div class="text-xs text-rose-200 mt-1">{{ e }}</div>{% endfor %}
+      </div>
+
+      {% if form.non_field_errors %}
+        <div class="md:col-span-2 text-sm text-rose-200 bg-rose-500/10 border border-rose-500/20 rounded-2xl p-3">
+          {{ form.non_field_errors }}
+        </div>
+      {% endif %}
+
+      <div class="md:col-span-2">
+        <button class="px-5 py-3 rounded-2xl bg-gradient-to-r from-indigo-500 to-emerald-400 text-slate-950 font-semibold hover:opacity-90 shadow-soft">
+          Save Profile
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

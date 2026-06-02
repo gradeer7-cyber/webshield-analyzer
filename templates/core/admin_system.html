@@ -1,0 +1,61 @@
+{% extends "core/base.html" %}
+{% block title %}WebShield Analyzer | System Ops{% endblock %}
+
+{% block content %}
+<div class="flex items-start justify-between gap-4">
+  <div>
+    <h2 class="text-3xl font-extrabold">System Operations</h2>
+    <p class="text-sm text-slate-300/80 mt-1">Platform health, integration status, and operational controls.</p>
+  </div>
+  <a href="{% url 'admin_overview' %}" class="px-3 py-2 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/10 text-xs">Back to Analytics</a>
+</div>
+
+<div class="mt-6 grid md:grid-cols-4 gap-4">
+  <div class="glass rounded-3xl p-5 border border-white/10">
+    <div class="text-xs text-slate-300/80">Users</div>
+    <div class="text-3xl font-extrabold mt-1">{{ user_count }}</div>
+  </div>
+  <div class="glass rounded-3xl p-5 border border-white/10">
+    <div class="text-xs text-slate-300/80">Scan runs</div>
+    <div class="text-3xl font-extrabold mt-1">{{ scan_count }}</div>
+  </div>
+  <div class="glass rounded-3xl p-5 border border-white/10">
+    <div class="text-xs text-slate-300/80">Active blocked targets</div>
+    <div class="text-3xl font-extrabold mt-1">{{ blocked_count }}</div>
+  </div>
+  <div class="glass rounded-3xl p-5 border border-white/10 {% if zap_status.ok %}bg-emerald-400/10{% else %}bg-rose-500/10{% endif %}">
+    <div class="text-xs text-slate-300/80">ZAP API</div>
+    <div class="text-lg font-extrabold mt-1">{% if zap_status.ok %}Connected{% else %}Unavailable{% endif %}</div>
+    {% if zap_status.ok %}<div class="text-xs text-slate-300/80 mt-1">Version {{ zap_status.version }}</div>{% endif %}
+  </div>
+</div>
+
+<div class="mt-6 grid lg:grid-cols-2 gap-6">
+  <div class="glass rounded-3xl p-6 border border-white/10 shadow-soft">
+    <div class="font-semibold">ZAP integration configuration</div>
+    <div class="mt-4 space-y-3 text-sm">
+      <div class="flex justify-between gap-3">
+        <span class="text-slate-300/80">Base URL</span>
+        <span class="font-medium break-all text-right">{{ zap_base_url }}</span>
+      </div>
+      <div class="flex justify-between gap-3">
+        <span class="text-slate-300/80">SSL Verification</span>
+        <span class="font-medium">{% if zap_verify_ssl %}Enabled{% else %}Disabled{% endif %}</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="glass rounded-3xl p-6 border border-white/10 shadow-soft">
+    <div class="font-semibold">Connection diagnostics</div>
+    {% if zap_status.ok %}
+      <div class="mt-4 rounded-2xl p-4 bg-emerald-400/10 border border-emerald-400/20 text-sm">
+        ZAP API responded successfully. System can trigger and fetch scan results.
+      </div>
+    {% else %}
+      <div class="mt-4 rounded-2xl p-4 bg-rose-500/10 border border-rose-500/20 text-sm">
+        {{ zap_status.error }}
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
